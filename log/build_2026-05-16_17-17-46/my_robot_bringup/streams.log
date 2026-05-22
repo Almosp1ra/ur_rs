@@ -1,0 +1,30 @@
+[0.955s] Invoking command in '/home/almosp1ra/ur_ws/src/my_robot_bringup': DEBUGINFOD_URLS=https://debuginfod.ubuntu.com PS1=(ur10controller) \[\e]0;\u@\h: \w\a\]${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ PYTHONPATH=/home/almosp1ra/ur_ws/build/my_robot_bringup/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/almosp1ra/ur_ws/install/my_robot_bringup/lib/python3.12/site-packages:${PYTHONPATH} VIRTUAL_ENV_PROMPT=(ur10controller) /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/my_robot_bringup build --build-base /home/almosp1ra/ur_ws/build/my_robot_bringup/build install --record /home/almosp1ra/ur_ws/build/my_robot_bringup/install.log --single-version-externally-managed install_data
+[1.286s] running egg_info
+[1.308s] writing ../../build/my_robot_bringup/my_robot_bringup.egg-info/PKG-INFO
+[1.309s] writing dependency_links to ../../build/my_robot_bringup/my_robot_bringup.egg-info/dependency_links.txt
+[1.309s] writing entry points to ../../build/my_robot_bringup/my_robot_bringup.egg-info/entry_points.txt
+[1.309s] writing requirements to ../../build/my_robot_bringup/my_robot_bringup.egg-info/requires.txt
+[1.310s] writing top-level names to ../../build/my_robot_bringup/my_robot_bringup.egg-info/top_level.txt
+[1.357s] reading manifest file '../../build/my_robot_bringup/my_robot_bringup.egg-info/SOURCES.txt'
+[1.359s] writing manifest file '../../build/my_robot_bringup/my_robot_bringup.egg-info/SOURCES.txt'
+[1.359s] running build
+[1.359s] running build_py
+[1.361s] copying my_robot_bringup/keyboard_teleop_node.py -> /home/almosp1ra/ur_ws/build/my_robot_bringup/build/lib/my_robot_bringup
+[1.362s] copying my_robot_bringup/keyboard_teleop_node_pre.py -> /home/almosp1ra/ur_ws/build/my_robot_bringup/build/lib/my_robot_bringup
+[1.362s] running install
+[1.367s] running install_lib
+[1.389s] copying /home/almosp1ra/ur_ws/build/my_robot_bringup/build/lib/my_robot_bringup/keyboard_teleop_node.py -> /home/almosp1ra/ur_ws/install/my_robot_bringup/lib/python3.12/site-packages/my_robot_bringup
+[1.389s] copying /home/almosp1ra/ur_ws/build/my_robot_bringup/build/lib/my_robot_bringup/keyboard_teleop_node_pre.py -> /home/almosp1ra/ur_ws/install/my_robot_bringup/lib/python3.12/site-packages/my_robot_bringup
+[1.390s] byte-compiling /home/almosp1ra/ur_ws/install/my_robot_bringup/lib/python3.12/site-packages/my_robot_bringup/keyboard_teleop_node.py to keyboard_teleop_node.cpython-312.pyc
+[1.393s] byte-compiling /home/almosp1ra/ur_ws/install/my_robot_bringup/lib/python3.12/site-packages/my_robot_bringup/keyboard_teleop_node_pre.py to keyboard_teleop_node_pre.cpython-312.pyc
+[1.394s] running install_data
+[1.394s] copying launch/experiment.launch.py -> /home/almosp1ra/ur_ws/install/my_robot_bringup/share/my_robot_bringup/launch
+[1.395s] running install_egg_info
+[1.419s] removing '/home/almosp1ra/ur_ws/install/my_robot_bringup/lib/python3.12/site-packages/my_robot_bringup-0.0.0-py3.12.egg-info' (and everything under it)
+[1.419s] Copying ../../build/my_robot_bringup/my_robot_bringup.egg-info to /home/almosp1ra/ur_ws/install/my_robot_bringup/lib/python3.12/site-packages/my_robot_bringup-0.0.0-py3.12.egg-info
+[1.420s] running install_scripts
+[1.608s] Installing gripper_node script to /home/almosp1ra/ur_ws/install/my_robot_bringup/lib/my_robot_bringup
+[1.609s] Installing keyboard_teleop_node script to /home/almosp1ra/ur_ws/install/my_robot_bringup/lib/my_robot_bringup
+[1.610s] Installing ur_driver_node script to /home/almosp1ra/ur_ws/install/my_robot_bringup/lib/my_robot_bringup
+[1.611s] writing list of installed files to '/home/almosp1ra/ur_ws/build/my_robot_bringup/install.log'
+[1.648s] Invoked command in '/home/almosp1ra/ur_ws/src/my_robot_bringup' returned '0': DEBUGINFOD_URLS=https://debuginfod.ubuntu.com PS1=(ur10controller) \[\e]0;\u@\h: \w\a\]${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ PYTHONPATH=/home/almosp1ra/ur_ws/build/my_robot_bringup/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/almosp1ra/ur_ws/install/my_robot_bringup/lib/python3.12/site-packages:${PYTHONPATH} VIRTUAL_ENV_PROMPT=(ur10controller) /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/my_robot_bringup build --build-base /home/almosp1ra/ur_ws/build/my_robot_bringup/build install --record /home/almosp1ra/ur_ws/build/my_robot_bringup/install.log --single-version-externally-managed install_data
