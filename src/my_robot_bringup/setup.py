@@ -60,6 +60,7 @@ setup(
             'ur_driver_node = my_robot_bringup.ur_driver_node:main',
             # 'master_control_node = my_robot_bringup.master_control_node:main',
             'keyboard_teleop_node = my_robot_bringup.keyboard_teleop_node:main',
+            'mic_capture_node = my_robot_bringup.mic_capture_node:main',
         ],
     },
 )
