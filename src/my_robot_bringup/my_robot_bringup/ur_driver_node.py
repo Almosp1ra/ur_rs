@@ -16,6 +16,8 @@ class URDriverNode(Node):
         # 发布者：发布机械臂实时状态 (供 rosbag 记录)
         self.state_pub = self.create_publisher(JointState, 'ur_joint_states', 10)
         self.force_pub = self.create_publisher(Float64MultiArray, 'ur_tcp_force', 10)
+        # 新增：发布机械臂内部 TCP 位姿 (基座坐标系下的笛卡尔位姿)
+        self.tcp_pose_pub = self.create_publisher(Float64MultiArray, 'ur_tcp_pose', 10)
         
         # 订阅者：接收主控节点发来的目标关节角
         # self.cmd_sub = self.create_subscription(
@@ -48,6 +50,14 @@ class URDriverNode(Node):
         force_msg.data = self.rtde_r.getActualTCPForce()
         self.force_pub.publish(force_msg)
 
+        # 发布机械臂内部 TCP 位姿
+        # getActualTCPPose() 返回 6 元素列表 [x, y, z, rx, ry, rz]
+        # 其中 x/y/z 为基座坐标系下的位置 (单位: 米),
+        # rx/ry/rz 为旋转矢量 (axis-angle, 单位: 弧度) 表示的姿态。
+        tcp_pose_msg = Float64MultiArray()
+        tcp_pose_msg.data = self.rtde_r.getActualTCPPose()
+        self.tcp_pose_pub.publish(tcp_pose_msg)
+
     # def cmd_callback(self, msg):
     #     # 接收到目标点后，执行一次 servoJ。
     #     # 注意：实际生产中对于高频 servoJ，建议在驱动节点内部维持一个平滑队列，这里为保持与你原逻辑一致做极简处理。
@@ -69,7 +79,9 @@ def main(args=None):
         pass
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        
+        if rclpy.ok():
+            rclpy.shutdown()
 
 if __name__ == '__main__':
     main()
