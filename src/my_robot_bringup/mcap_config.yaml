@@ -1,0 +1,5 @@
+# mcap_config.yaml
+compression: "Zstd"
+# Fastest: 降低录制时的 CPU 压力与内存积压，使 Ctrl+C 收尾 (flush + 写索引) 更快完成，
+# 从而更不容易因关闭超时被强杀而丢失索引。可选: Fastest/Fast/Default/Slow/Slowest。
+compressionLevel: "Fastest"

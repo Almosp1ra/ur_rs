@@ -5,30 +5,24 @@ ur_driver_node 以 record 模式把关节轨迹与夹爪指令写入轨迹 CSV�
 
 用法：
     ros2 launch my_robot_bringup record.launch.py
-    # 可选：指定轨迹输出文件
-    ros2 launch my_robot_bringup record.launch.py trajectory_file:=experiment_data/traj_001.csv
+    # 可选：指定轨迹输出文件，通过环境变量覆盖 (复现时用同一文件)：
+    TRAJECTORY_FILE=experiment_data/traj_001.csv ros2 launch my_robot_bringup record.launch.py
 """
 
 import os
 
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument
-from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
 
 def generate_launch_description():
     os.makedirs('experiment_data', exist_ok=True)
-    default_traj = os.path.join('experiment_data', 'trajectory.csv')
 
-    trajectory_file = LaunchConfiguration('trajectory_file')
+    # 轨迹文件：默认 experiment_data/trajectory.csv，可用环境变量 TRAJECTORY_FILE 覆盖。
+    trajectory_file = os.environ.get(
+        'TRAJECTORY_FILE', os.path.join('experiment_data', 'trajectory.csv'))
 
     return LaunchDescription([
-        DeclareLaunchArgument(
-            'trajectory_file',
-            default_value=default_traj,
-            description='录制轨迹的输出 CSV 路径 (第二遍复现时需指向同一文件)'),
-
         # 1. 夹爪节点 (执行键盘发来的开合指令)
         Node(
             package='my_robot_bringup',

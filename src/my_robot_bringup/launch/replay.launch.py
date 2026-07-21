@@ -6,17 +6,19 @@ servoJ 流式复现关节轨迹，并按记录时刻发布 /gripper_cmd 让 grip
 
 用法：
     ros2 launch my_robot_bringup replay.launch.py
-    # 可选：指定要复现的轨迹文件 (需与第一遍 record 时一致)
-    ros2 launch my_robot_bringup replay.launch.py trajectory_file:=experiment_data/traj_001.csv
+    # 可选：指定要复现的轨迹文件 (需与第一遍 record 时一致)，通过环境变量覆盖：
+    TRAJECTORY_FILE=experiment_data/traj_001.csv ros2 launch my_robot_bringup replay.launch.py
+
+注意：这里轨迹文件用普通字符串 / 环境变量传入，而不声明为 launch 参数，
+以免被 realsense 的 rs_launch.py 当作相机节点参数转发而触发 "not supported" 警告。
 """
 
 import os
 from datetime import datetime
 
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, ExecuteProcess, IncludeLaunchDescription
+from launch.actions import ExecuteProcess, IncludeLaunchDescription
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from ament_index_python.packages import get_package_share_directory
 
@@ -57,15 +59,11 @@ def generate_launch_description():
     bag_output = os.path.join(
         'experiment_data', 'data_' + datetime.now().strftime('%Y%m%d_%H%M%S'))
 
-    default_traj = os.path.join('experiment_data', 'trajectory.csv')
-    trajectory_file = LaunchConfiguration('trajectory_file')
+    # 轨迹文件：默认 experiment_data/trajectory.csv，可用环境变量 TRAJECTORY_FILE 覆盖。
+    trajectory_file = os.environ.get(
+        'TRAJECTORY_FILE', os.path.join('experiment_data', 'trajectory.csv'))
 
     return LaunchDescription([
-        DeclareLaunchArgument(
-            'trajectory_file',
-            default_value=default_traj,
-            description='要复现的轨迹 CSV 路径 (需与第一遍 record 时一致)'),
-
         # 1. 启动夹爪节点 (执行复现发来的开合指令)
         Node(
             package='my_robot_bringup',
@@ -138,6 +136,12 @@ def generate_launch_description():
                  '/tobii/gaze',
                  # 音频话题
                  '/microphone/audio_raw'],
-            output='screen'
+            output='screen',
+            # 关键：Ctrl+C 退出时给 rosbag 足够的时间走完收尾 (flush + 写索引/Footer)，
+            # 否则会被 launch 的默认 ~5s 超时强杀，导致文件 unindexed 且被截断。
+            # 收到 SIGINT 后最多再等 sigterm_timeout 秒才升级到 SIGTERM，
+            # 之后再等 sigkill_timeout 秒才 SIGKILL。这里给得很宽裕。
+            sigterm_timeout='180',
+            sigkill_timeout='240',
         )
     ])
