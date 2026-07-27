@@ -8,21 +8,21 @@ class MasterControlNode(Node):
     def __init__(self):
         super().__init__('master_control_node')
         
-        # 创建发布者：往硬件节点发送指令
+        # 向机械臂和夹爪节点发布控制指令
         self.ur_cmd_pub = self.create_publisher(Float64MultiArray, 'ur_cmd_joints', 10)
         self.gripper_cmd_pub = self.create_publisher(String, 'gripper_cmd', 10)
         
-        self.filename = "record_tipe.csv" # 确保此文件路径正确
+        self.filename = "record_tipe.csv"  # 待复现的轨迹文件
         self.trajectory_data = self.load_csv()
         self.current_idx = 0
         
-        # 给系统2秒钟时间建立 ROS 2 连接
+        # 等待 ROS 2 发布者与订阅者完成发现
         self.get_logger().info("等待系统初始化...")
         time.sleep(2)
         
-        # 启动定时器，模拟你的 for 循环，控制发送频率 (这里设为 125Hz)
+        # 以 125 Hz 的频率逐行发布轨迹
         self.timer = self.create_timer(0.008, self.playback_step)
-        self.get_logger().info("开始轨迹回放！")
+        self.get_logger().info("开始轨迹回放")
 
     def load_csv(self):
         data = []
@@ -37,7 +37,7 @@ class MasterControlNode(Node):
 
     def playback_step(self):
         if self.current_idx >= len(self.trajectory_data):
-            self.get_logger().info("复现完成！")
+            self.get_logger().info("复现完成")
             self.timer.cancel()
             return
             

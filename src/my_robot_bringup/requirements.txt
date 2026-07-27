@@ -2,3 +2,8 @@ ur-rtde
 minimalmodbus
 pyserial
 pynput
+sounddevice
+numpy
+# 海康威视工业 RGB 相机节点通过 OpenCV/V4L2 读取 UVC 视频流。
+# 也可使用系统软件包：sudo apt install python3-opencv v4l-utils
+opencv-python

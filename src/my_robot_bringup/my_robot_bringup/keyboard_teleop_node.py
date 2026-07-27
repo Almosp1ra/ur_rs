@@ -1,3 +1,5 @@
+"""通过终端按键向 ``/gripper_cmd`` 话题发布夹爪控制指令"""
+
 import sys
 import tty
 import termios
@@ -49,7 +51,9 @@ def main(args=None):
         node.get_logger().error(f"错误: {e}")
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        
+        if rclpy.ok():
+            rclpy.shutdown()
 
 
 if __name__ == '__main__':

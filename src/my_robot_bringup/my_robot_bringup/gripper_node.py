@@ -1,27 +1,29 @@
+"""接收 ROS 2 夹爪指令并控制 Modbus RTU 夹爪"""
+
 import rclpy
 from rclpy.node import Node
 from std_msgs.msg import String
-from .gripper_controller import ChangingTekGripper # 把你的原文件放在同级目录
+from .gripper_controller import ChangingTekGripper
 
 class GripperNode(Node):
     def __init__(self):
         super().__init__('gripper_node')
         
-        # 初始化硬件
+        # 初始化 Modbus RTU 夹爪
         try:
-            self.gripper = ChangingTekGripper(port='/dev/ttyUSB0') # Ubuntu下通常是ttyUSB
+            self.gripper = ChangingTekGripper(port='/dev/ttyUSB0')
             self.get_logger().info("夹爪初始化成功")
         except Exception as e:
             self.get_logger().error(f"夹爪初始化失败: {e}")
 
-        # 创建订阅者：接收主控节点的命令
+        # 接收键盘控制节点或轨迹复现节点发布的夹爪指令
         self.subscription = self.create_subscription(
             String,
             'gripper_cmd',
             self.cmd_callback,
             10)
             
-        # 记录夹爪当前状态以避免重复发送相同指令
+        # 缓存当前指令，避免向夹爪重复发送相同命令
         self.last_command = None
 
     def cmd_callback(self, msg):
@@ -43,7 +45,9 @@ def main(args=None):
     node = GripperNode()
     rclpy.spin(node)
     node.destroy_node()
-    rclpy.shutdown()
+        
+    if rclpy.ok():
+        rclpy.shutdown()
 
 if __name__ == '__main__':
     main()
