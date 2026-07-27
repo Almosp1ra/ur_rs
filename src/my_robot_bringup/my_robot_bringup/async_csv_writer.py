@@ -35,13 +35,13 @@ class AsyncCSVWriter:
         self._file.close()
 
     def write_row(self, row: list):
-        """将一行数据放入队列，立即返回，不阻塞调用方。"""
+        # 将一行数据放入队列，立即返回，不阻塞调用方
         self._queue.put(row)
 
     def stop(self):
         """
-        阻塞直到队列中所有行都已写入磁盘，然后关闭文件。
-        应在程序退出前（finally 块中）调用。
+        阻塞直到队列中所有行都已写入磁盘，然后关闭文件
+        应在程序退出前（finally 块中）调用
         """
         self._queue.join()
         self._queue.put(self._SENTINEL)

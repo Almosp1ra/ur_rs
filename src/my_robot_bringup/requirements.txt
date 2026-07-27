@@ -4,9 +4,6 @@ pyserial
 pynput
 sounddevice
 numpy
-# USB 彩色相机采集 (hik_camera_node): 通过 V4L2/OpenCV 读取 UVC 相机
-# 也可改用系统包: sudo apt install python3-opencv v4l-utils
+# 海康威视工业 RGB 相机节点通过 OpenCV/V4L2 读取 UVC 视频流。
+# 也可使用系统软件包：sudo apt install python3-opencv v4l-utils
 opencv-python
-# 注意: Tobii Eye Tracker 5 (tobii_gaze_node) 在 Ubuntu 虚拟机端无需任何 Tobii 库，
-# 节点仅作为 UDP 接收端。注视数据由 Windows 宿主机上的
-# tools/tobii_et5_udp_sender.py 采集并通过 UDP 转发 (详见该脚本注释)。

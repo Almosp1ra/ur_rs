@@ -1,3 +1,5 @@
+"""采集 16 kHz 单声道音频并发布 ROS 2 原始音频消息"""
+
 import rclpy
 from rclpy.node import Node
 from std_msgs.msg import Int16MultiArray
@@ -7,17 +9,17 @@ import numpy as np
 class MicCaptureNode(Node):
     def __init__(self):
         super().__init__('mic_capture_node')
-        # 创建发布话题
+        # 发布未经压缩的单声道音频采样
         self.publisher_ = self.create_publisher(Int16MultiArray, '/microphone/audio_raw', 10)
 
-        # 配置音频参数（采样率16000Hz适合人声，单声道，16位整型）
+        # 使用适合人声采集的 16 kHz、单声道、16 位整数格式
         self.samplerate = 16000
         self.channels = 1
 
-        # 关闭标志：退出时让回调尽快返回，避免在销毁过程中继续发布/打日志
+        # 节点关闭后禁止回调继续发布消息或记录日志
         self._closing = False
 
-        # 启动音频输入流
+        # 创建并启动音频输入流
         self.stream = sd.InputStream(
             samplerate=self.samplerate,
             channels=self.channels,
@@ -33,7 +35,7 @@ class MicCaptureNode(Node):
             return
         if status:
             self.get_logger().warn(str(status))
-        # 打包为 ROS2 标准多维数组并发布
+        # 将音频采样封装为 ROS 2 多维数组消息
         msg = Int16MultiArray()
         msg.data = indata.flatten().tolist()
         self.publisher_.publish(msg)

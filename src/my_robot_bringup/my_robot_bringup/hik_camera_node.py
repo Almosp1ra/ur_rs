@@ -1,15 +1,12 @@
-"""USB 彩色相机 (UVC / V4L2) 采集节点。
+"""海康威视工业 RGB 相机采集节点
 
-排查结论:
-  接入的相机 (lsusb: `2bdf:02a5 ... 2K USB Camera`) 是一台标准 UVC 摄像头，
-  这也是它能被 cheese 直接打开的原因；它并不是 HIKROBOT/GenICam 机器视觉相机，
-  因此海康 MVS SDK 无法枚举到它。
-  这里改用 OpenCV 的 V4L2 后端直接从 /dev/video* 取流，并以 sensor_msgs/Image
-  (bgr8) 发布到原话题 /hikvision/color/image_raw，供 rosbag 记录。
+相机以 UVC 设备形式接入系统。节点通过 OpenCV 的 V4L2 后端从
+``/dev/video*`` 读取图像，并以 ``bgr8`` 编码的 ``sensor_msgs/Image`` 消息
+发布到 ``/hikvision/color/image_raw``。
 
-外部依赖:
-  - OpenCV (Python): `pip install opencv-python` 或 `sudo apt install python3-opencv`
-  - v4l-utils (用于查设备): `sudo apt install v4l-utils`
+外部依赖：
+  - OpenCV：``pip install opencv-python`` 或 ``sudo apt install python3-opencv``；
+  - v4l-utils：``sudo apt install v4l-utils``。
 """
 
 import glob
@@ -24,7 +21,7 @@ import cv2
 
 
 def _find_device_by_name(name_substr: str) -> str:
-    """扫描 /sys/class/video4linux/*/name，按名称子串匹配出 /dev/videoX。
+    """扫描 /sys/class/video4linux/*/name，按名称子串匹配出 /dev/videoX
 
     虚拟机里同时存在两台 RealSense，会占用多个 /dev/video* 节点，
     因此优先按相机名称('2K USB Camera') 自动定位，避免选错设备。
@@ -50,7 +47,7 @@ class HikCameraNode(Node):
         # 可配置参数
         self.declare_parameter('device_name', '2K USB Camera')  # 按名称自动定位
         self.declare_parameter('video_device', '')              # 显式指定 /dev/videoX (优先级最高)
-        self.declare_parameter('device_index', -1)              # 退而求其次: OpenCV 索引
+        self.declare_parameter('device_index', -1)              # 备用 OpenCV 设备索引
         self.declare_parameter('frame_id', 'hik_camera_color_optical_frame')
         self.declare_parameter('width', 640)                   # <=0 表示不设置, 用相机默认
         self.declare_parameter('height', 480)
@@ -76,12 +73,14 @@ class HikCameraNode(Node):
             self.cap = cv2.VideoCapture(index, cv2.CAP_V4L2)
         else:
             raise RuntimeError(
-                "未能定位 USB 相机: 请用 `v4l2-ctl --list-devices` 查看后，"
+                "未能定位 USB 相机: "
+                "请用 `v4l2-ctl --list-devices` 查看后，"
                 "通过参数 video_device(如 /dev/video2) 或 device_index 指定，"
                 "或确认 device_name 子串匹配正确。")
 
         if not self.cap.isOpened():
-            raise RuntimeError("打开 USB 相机失败，请检查设备路径与权限(video 组)。")
+            raise RuntimeError(
+                "打开 USB 相机失败，请检查设备路径与权限(video 组)。")
 
         # 配置采集格式
         fourcc = str(self.get_parameter('fourcc').value or '')
@@ -107,7 +106,8 @@ class HikCameraNode(Node):
 
         period = 1.0 / fps if fps > 0 else 0.033
         self.timer = self.create_timer(period, self.grab_and_publish)
-        self.get_logger().info(f"USB 相机采集节点已启动，发布话题: {topic}")
+        self.get_logger().info(
+            f"海康威视工业 RGB 相机采集节点已启动，发布话题: {topic}")
 
     def grab_and_publish(self):
         ok, frame = self.cap.read()

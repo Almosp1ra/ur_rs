@@ -96,7 +96,7 @@ def generate_launch_description():
             output='screen'
         ),
 
-        # 5. 启动海康工业相机采集节点
+        # 5. 启动海康威视工业 RGB 相机采集节点
         Node(
             package='my_robot_bringup',
             executable='hik_camera_node',
@@ -104,15 +104,7 @@ def generate_launch_description():
             output='screen'
         ),
 
-        # 6. 启动 Tobii 眼动仪采集节点
-        Node(
-            package='my_robot_bringup',
-            executable='tobii_gaze_node',
-            name='tobii_gaze_node',
-            output='screen'
-        ),
-
-        # 7. 自动启动数据记录 (rosbag2) —— 记录本项目需要的所有话题
+        # 6. 启动 rosbag2，记录本项目需要的全部话题。
         ExecuteProcess(
             cmd=['ros2', 'bag', 'record',
                  '-o', bag_output,
@@ -130,17 +122,13 @@ def generate_launch_description():
                  '/camera_02/camera_02/color/image_raw',
                  '/camera_02/camera_02/depth/camera_info',
                  '/camera_02/camera_02/color/camera_info',
-                 # 视觉话题 - 海康工业相机
+                 # 视觉话题 - 海康威视工业 RGB 相机
                  '/hikvision/color/image_raw',
-                 # 眼动话题 - Tobii
-                 '/tobii/gaze',
                  # 音频话题
                  '/microphone/audio_raw'],
             output='screen',
-            # 关键：Ctrl+C 退出时给 rosbag 足够的时间走完收尾 (flush + 写索引/Footer)，
-            # 否则会被 launch 的默认 ~5s 超时强杀，导致文件 unindexed 且被截断。
-            # 收到 SIGINT 后最多再等 sigterm_timeout 秒才升级到 SIGTERM，
-            # 之后再等 sigkill_timeout 秒才 SIGKILL。这里给得很宽裕。
+            # 为 rosbag2 预留充足的缓存刷新和索引写入时间，避免数据文件损坏。
+            # SIGINT 后先等待 sigterm_timeout，再按配置升级为 SIGTERM 和 SIGKILL。
             sigterm_timeout='180',
             sigkill_timeout='240',
         )

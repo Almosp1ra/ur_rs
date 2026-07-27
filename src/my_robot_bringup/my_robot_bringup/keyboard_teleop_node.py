@@ -1,3 +1,5 @@
+"""通过终端按键向 ``/gripper_cmd`` 话题发布夹爪控制指令"""
+
 import sys
 import tty
 import termios

@@ -1,3 +1,9 @@
+"""一体化实验启动文件
+
+同时启动机械臂示教、夹爪控制、传感器采集与 rosbag2 数据记录。
+推荐的轨迹录制和复现流程分别由 record.launch.py 与 replay.launch.py 提供。
+"""
+
 from launch import LaunchDescription
 from launch_ros.actions import Node
 from launch.actions import ExecuteProcess
@@ -55,7 +61,7 @@ def generate_launch_description():
 
     # 为每次启动生成唯一的、带时间戳的 rosbag 输出目录，统一放在 experiment_data 下。
     # 这样既不需要每次启动前删除 experiment_data，多次录制之间也不会互相覆盖。
-    # 目录结构示例: experiment_data/run_20260530_182233/run_20260530_182233_0.mcap
+    # 目录结构示例：experiment_data/data_20260530_182233/data_20260530_182233_0.mcap
     os.makedirs('experiment_data', exist_ok=True)
     bag_output = os.path.join(
         'experiment_data', 'data_' + datetime.now().strftime('%Y%m%d_%H%M%S'))
@@ -98,7 +104,7 @@ def generate_launch_description():
             output='screen'
         ),
 
-        # 6. 启动海康工业相机采集节点
+        # 6. 启动海康威视工业 RGB 相机采集节点
         Node(
             package='my_robot_bringup',
             executable='hik_camera_node',
@@ -106,16 +112,7 @@ def generate_launch_description():
             output='screen'
         ),
 
-        # 7. 启动 Tobii 眼动仪采集节点
-        Node(
-            package='my_robot_bringup',
-            executable='tobii_gaze_node',
-            name='tobii_gaze_node',
-            output='screen'
-        ),
-
-        # 8. 自动启动数据记录 (rosbag2)
-        # 这会把所有指定的 topic 录制到当前目录下的 experiment_data 文件夹中
+        # 7. 启动 rosbag2，将指定话题记录到 experiment_data 目录。
         ExecuteProcess(
             cmd=['ros2', 'bag', 'record',
                  '-o', bag_output,
@@ -133,10 +130,8 @@ def generate_launch_description():
                  '/camera_02/camera_02/color/image_raw',
                  '/camera_02/camera_02/depth/camera_info',
                  '/camera_02/camera_02/color/camera_info',
-                 # 视觉话题 - 海康工业相机
+                 # 视觉话题 - 海康威视工业 RGB 相机
                  '/hikvision/color/image_raw',
-                 # 眼动话题 - Tobii
-                 '/tobii/gaze',
                  # 音频话题
                  '/microphone/audio_raw'],
             output='screen'
